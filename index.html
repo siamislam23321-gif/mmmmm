@@ -1,0 +1,59 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Exam Result</title>
+</head>
+<body>
+
+<h2>পরীক্ষার রেজাল্ট</h2>
+
+<label>Roll Number:</label>
+<input type="text" id="roll" placeholder="Roll Number">
+
+<label>Date/Sheet:</label>
+<select id="examDate">
+  <option value="Sheet1">Sheet1</option>
+  <!-- নতুন রেজাল্ট হলে এখানে নতুন Sheet name যোগ করবে -->
+</select>
+
+<button onclick="getResult()">রেজাল্ট দেখুন</button>
+
+<div id="result" style="margin-top:20px;"></div>
+
+<script>
+function getResult() {
+  var roll = document.getElementById("roll").value.trim();
+  var sheetName = document.getElementById("examDate").value;
+
+  // তোমার Google Sheet ID
+  var sheetId = "2PACX-1vSg5JxNEchx7EygCk_JFu20HjgZsLMi1cDaxvyMtZm2fk1_l2GBh3kuJ0fZV7UgTVOBpmAd-ss7Ov77";
+
+  var url = `https://opensheet.elk.sh/${sheetId}/${sheetName}`;
+
+  fetch(url)
+    .then(res => res.json())
+    .then(data => {
+      // Column A = Roll, B = Name, C = Bangla, D = Math, E = Total, F = Grade
+      let found = data.find(r => r.A == roll);
+      if(found){
+        document.getElementById("result").innerHTML = `
+          <p>Name: ${found.B}</p>
+          <p>Bangla: ${found.C}</p>
+          <p>Math: ${found.D}</p>
+          <p>Total: ${found.E}</p>
+          <p>Grade: ${found.F}</p>
+        `;
+      } else {
+        document.getElementById("result").innerHTML = "রেজাল্ট পাওয়া যায়নি";
+      }
+    })
+    .catch(err => {
+      document.getElementById("result").innerHTML = "ডাটা লোড করতে সমস্যা হয়েছে";
+      console.error(err);
+    });
+}
+</script>
+
+</body>
+</html>
